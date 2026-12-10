@@ -1,71 +1,73 @@
-> ### ✨ Ecosystem Validation
-> "GannetX was recognized by the **Base DevRel team** for addressing the 'Zero-to-One' barrier. Our focus on turning transactional activity into habitual engagement was highlighted as a high-value layer for long-term ecosystem retention."
+# GannetX — Multi-Chain GM and Token Factory Frontend
 
-# 🛸 GannetX: The Unified Onchain Terminal for Base
+GannetX is a web frontend for daily onchain engagement: users connect a wallet, send a "GM" check-in on the chain of their choice, build streaks, and see where they rank, and creators can deploy a token through a no-code factory interface. The product was iterated as a single codebase from 2025 into 2026, growing from a multi-chain GM page into a small onchain terminal with leaderboards, quests, referrals and token management.
 
-GannetX is a high-performance portal designed to unify the daily onchain workflow on the Base network. It consolidates social interaction, token deployment, and reputation tracking into one seamless, no-code interface.
+**Scope of this repository.** This repo contains the frontend and its integration layer only: the Next.js application, contract ABIs (`src/abis/`), chain and contract-address configuration (`src/utils/constants.ts`), subgraph clients and API routes. It does not contain Solidity source code; the contracts it talks to are external deployments referenced by ABI and address. Contract behavior should be verified against the deployed contracts on a block explorer, not inferred from this repository.
 
-graph LR
-  A[Creator's Idea] --> B{GannetX Terminal}
-  B --> C[No-Code Factory]
-  B --> D[Engagement Layer]
-  C --> E[Live Contract on Base]
-  D --> F[Daily Streaks & Social]
+## Features
 
-## 🚀 Key Features
+- **Multi-chain daily GM** — a check-in grid covering mainnet configurations for Base, Optimism, Linea, Lisk, Ink and Soneium, plus testnets including Base Sepolia, Tea Sepolia, Arbitrum Sepolia, OP Sepolia, Lisk Sepolia, Ink and Soneium testnets, Monad, MegaETH, Unichain and Abstract testnets, and Incentiv. Each chain entry carries its RPC URL, explorer, contract address and ABI in `src/utils/constants.ts`.
+- **Token factory UI** — a deploy flow (`/deploy`, `TokenFactory.tsx`) using the `GannetXTokenFactory` ABI, a simpler per-chain deploy path (`SimpleDeploy.tsx`, `src/utils/constantsDeploy.ts`), and an AI-assisted contract builder interface (`AIContractBuilder.tsx`).
+- **Token management** — a management dashboard (`ManagementDashboard.tsx`) listing a user's deployed tokens through the `/api/management/user-tokens` route, with whitelist management and factory statistics (`/api/factory-stats`).
+- **Engagement layer** — leaderboards, per-chain user statistics and an activity heatmap driven by subgraph data (`src/hooks/useSubgraph.ts`, `src/graphql/queries.ts`), plus a quest dashboard (`QuestDashboard.tsx`, `src/services/questService.ts`).
+- **Referrals** — referral registration and sharing modals backed by a dedicated referral subgraph and contract ABI (`src/services/referralService.ts`, `src/graphql/referralQueries.ts`).
+- **Onchain chat** — a chat sidebar (`GannetXChatSidebar.tsx`) using the `GannetXInteractiveChat` ABI.
+- **Base attribution** — transactions include the ERC-8021 builder-code data suffix defined in `src/utils/constants.ts` for Base onchain attribution.
+- **Wallet connection** — a custom connect modal and button built on thirdweb, wagmi/viem and Coinbase OnchainKit, with React Query for data fetching.
 
-### 🛠️ Permissionless Development (Token Factory)
-Deploy secure, industry-standard tokens in seconds.
-* **Modular Factory Architecture:** Programmatic deployment using OpenZeppelin standards.
-* **Dynamic Fee Logic:** Automated fee calculation based on selected features (Tax, Burn, Anti-bot).
-* **Security First:** One-click ownership renunciation and secure management protocols.
+## Tech stack
 
-### 🔥 Gamified Retention Engine (Daily GM)
-Build your onchain identity through consistent interaction.
-* **Streak Tracking:** Advanced logic to monitor daily "Beacon" activations.
-* **Milestone Rewards:** Automated event triggers for hitting streak targets.
-* **Onchain Analytics:** Full transparency on daily participation and system-wide growth.
+- Next.js 15 (Pages Router) with React 19 and TypeScript
+- Tailwind CSS 3, Framer Motion, Lucide and React Icons
+- wagmi 2 and viem 2, thirdweb 5, Coinbase OnchainKit, MetaMask SDK; ethers 5 is also present as a legacy dependency
+- Apollo Client 4 with GraphQL for subgraph queries (The Graph), TanStack Query
 
-### 💬 Onchain Social Hub
-Real-time coordination for the Base builder community.
-* **Onchain Messaging:** Secure, permanent message storage directly on Base.
-* **Anti-Spam Logic:** Built-in cooldown mechanisms (1-min) to maintain chat quality.
-* **Interactive Economy:** Low-fee micro-transactions to power social engagement.
+## Architecture
 
-## ⚙️ Technical Stack
+```
+src/pages/        Routes: index (GM terminal), deploy, mint, plus API routes
+                  under pages/api (factory stats, token management)
+src/components/   UI: chain grid, token factory, leaderboards, quest and
+                  referral modals, chat sidebar, wallet connection
+src/abis/         Contract ABIs: GM (mainnet/testnet), token factory,
+                  token, simple deploy, referral, interactive chat
+src/utils/        Chain/contract configuration (constants.ts,
+                  constantsDeploy.ts), subgraph and Apollo clients, web3
+                  helpers, token storage
+src/hooks/        Wallet state, subgraph, quest, referral and per-chain
+                  user-statistics hooks
+src/services/     Quest, referral and subgraph service layers
+src/graphql/      Subgraph queries for stats and referrals
+src/client.ts     thirdweb client setup
+```
 
-* **Network:** Base (Layer 2)
-* **Smart Contracts:** Solidity ^0.8.28 (OpenZeppelin, Factory Pattern)
-* **Frontend:** Next.js, Tailwind CSS
-* **Web3 Integration:** Base OnchainKit, Wagmi, Viem
-* **Security:** Integrated Circuit Breakers & Emergency Protocols
+The browser talks directly to chain RPC endpoints and subgraphs; the two API routes proxy factory and token-management queries that need server-side aggregation. Chain RPC URLs and contract addresses have public fallback defaults in the constants files and can be overridden per deployment through environment variables.
 
-## 🛡️ Security Features
+## Running locally
 
-The GannetX architecture is built with professional-grade safety measures:
-- **Circuit Breaker:** Ability to pause contract interactions during maintenance.
-- **Vault Redirection:** Secure management of treasury funds.
-- **Emergency Protocols:** Built-in functions for asset recovery and system stability.
+Requirements: Node.js 20 or newer.
 
-## 📍 Smart Contract Addresses (Base Mainnet/Sepolia)
+```bash
+npm install
+npm run dev
+```
 
-| Contract Name | Address |
-| :--- | :--- |
-| **GannetX Interactive Chat** | `0x4Be81a2966d52F1d7c5A9170e57DB7A8604186E5` |
-| **OnchainGM Engine** | `0x8A0043A965dF6683A71a87a4B8F33e64290eB3E7` |
-| **Token Factory** | `0x08B6E11A433fceF7b56bf9DDE331feA2f881AF3c` |
+Then open http://localhost:3000. There is no `.env.example` in this repository yet; the application reads the following variable names from the environment (all optional where a public fallback exists in `src/utils/constants.ts`):
 
-## 🗺️ Roadmap
+| Variable | Purpose |
+| --- | --- |
+| `NEXT_PUBLIC_THIRDWEB_CLIENT_ID` | thirdweb client ID for wallet connection |
+| `NEXT_PUBLIC_CONTRACT_ADDRESS` | GM contract address (Tea Sepolia default) |
+| `NEXT_PUBLIC_GANNETX_TOKEN_FACTORY_ADDRESS` | Token factory contract address |
+| `NEXT_PUBLIC_GANNETX_CHAT_CONTRACT_ADDRESS` | Interactive chat contract address |
+| `NEXT_PUBLIC_REFERRAL_SUBGRAPH_URL` | Referral subgraph endpoint |
+| `NEXT_PUBLIC_CHECKIN_FEE` | GM check-in fee configuration |
+| `NEXT_PUBLIC_TEA_SEPOLIA_RPC_URL`, `NEXT_PUBLIC_TEA_SEPOLIA_CHAIN_ID`, `NEXT_PUBLIC_TEA_BLOCK_EXPLORER` | Tea Sepolia network overrides |
+| `<CHAIN>_RPC_URL`, `<CHAIN>_CONTRACT_ADDRESS` | Per-chain overrides, e.g. `BASE_MAINNET_RPC_URL`, `OP_SEPOLIA_CONTRACT_ADDRESS` |
+| `NEXT_PUBLIC_<CHAIN>_SIMPLE_DEPLOY_ADDRESS` | Per-chain simple-deploy addresses (Base, Soneium, Ink, OP, Lisk, Linea) |
 
-- [ ] **IDRX Integration:** Frictionless onboarding for Indonesian users via native IDR-pegged stablecoins.
-- [ ] **Local Liquidity Gateway:** Bridging retail users directly to Base DeFi protocols.
-- [ ] **Advanced Analytics Dashboard:** Deeper insights into user reputation and token performance.
+Other scripts: `npm run build`, `npm run start`, and `npm run lint`. The repository has no automated test suite.
 
-## 👷 The Builder
+## Status
 
-**@Hamsterjijie** - Lead Product Architect
-*Dedicated to empowering the Base Indonesia community through high-utility onchain tools.*
-
----
-Built with ❤️ for the Base Indonesia Hackathon 2026.
-[Visit GannetX](https://gannetx.space)
+Product frontend iterated through 2025–2026; the current package version is 0.1.0. Known maintenance items before further production use: `axios` is pinned at 1.4.0 and `ethers` at 5.7.2, both older major lines that should be upgraded, and an `.env.example` should be added so the configuration above is discoverable from the repo itself.
