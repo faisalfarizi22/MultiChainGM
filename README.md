@@ -1,5 +1,8 @@
 # GannetX — Multi-Chain GM and Token Factory Frontend
 
+**Live demo:** https://multichain-gm.vercel.app/
+
+
 GannetX is a web frontend for daily onchain engagement: users connect a wallet, send a "GM" check-in on the chain of their choice, build streaks, and see where they rank, and creators can deploy a token through a no-code factory interface. The product was iterated as a single codebase from 2025 into 2026, growing from a multi-chain GM page into a small onchain terminal with leaderboards, quests, referrals and token management.
 
 **Scope of this repository.** This repo contains the frontend and its integration layer only: the Next.js application, contract ABIs (`src/abis/`), chain and contract-address configuration (`src/utils/constants.ts`), subgraph clients and API routes. It does not contain Solidity source code; the contracts it talks to are external deployments referenced by ABI and address. Contract behavior should be verified against the deployed contracts on a block explorer, not inferred from this repository.
@@ -70,4 +73,4 @@ Other scripts: `npm run build`, `npm run start`, and `npm run lint`. The reposit
 
 ## Status
 
-Product frontend iterated through 2025–2026; the current package version is 0.1.0. **The live demo is offline** — the project's domain expired and was not renewed, so there is currently no hosted deployment; run the app locally (see above) to evaluate it. Known maintenance items before further production use: `axios` is pinned at 1.4.0 and `ethers` at 5.7.2, both older major lines that should be upgraded, and an `.env.example` should be added so the configuration above is discoverable from the repo itself.
+Product frontend iterated through 2025–2026; the current package version is 0.1.0. **Live demo:** https://multichain-gm.vercel.app/ — the project's original domain expired and was not renewed, but the Vercel deployment remains live; you can also run the app locally (see above) to evaluate it. Known maintenance items before further production use: `axios` is pinned at 1.4.0 and `ethers` at 5.7.2, both older major lines that should be upgraded, and an `.env.example` should be added so the configuration above is discoverable from the repo itself.
