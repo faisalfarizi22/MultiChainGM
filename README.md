@@ -70,4 +70,4 @@ Other scripts: `npm run build`, `npm run start`, and `npm run lint`. The reposit
 
 ## Status
 
-Product frontend iterated through 2025–2026; the current package version is 0.1.0. Known maintenance items before further production use: `axios` is pinned at 1.4.0 and `ethers` at 5.7.2, both older major lines that should be upgraded, and an `.env.example` should be added so the configuration above is discoverable from the repo itself.
+Product frontend iterated through 2025–2026; the current package version is 0.1.0. **The live demo is offline** — the project's domain expired and was not renewed, so there is currently no hosted deployment; run the app locally (see above) to evaluate it. Known maintenance items before further production use: `axios` is pinned at 1.4.0 and `ethers` at 5.7.2, both older major lines that should be upgraded, and an `.env.example` should be added so the configuration above is discoverable from the repo itself.
